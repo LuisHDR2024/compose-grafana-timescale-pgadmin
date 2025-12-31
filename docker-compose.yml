@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: timescaledb
+    restart: always
+    environment:
+      POSTGRES_USER: postgres@admin.com
+      POSTGRES_PASSWORD: 123ultimatepass
+      POSTGRES_DB: mydatabase
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - iot_net
+
+  pgadmin:
+    image: dpage/pgadmin4:7
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: pgadmin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: 123ultimatepass
+    ports:
+      - "8080:80"
+    depends_on:
+      - timescaledb
+    networks:
+      - iot_net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: grafana@admin.com
+      GF_SECURITY_ADMIN_PASSWORD: 123ultimatepass
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - timescaledb
+    networks:
+      - iot_net
+
+volumes:
+  pgdata:
+  grafana_data:
+
+networks:
+  iot_net:
+    name: red_iot_postgres
+
+
+# Notas de conexión PostgreSQL / TimescaleDB:
+# Host: postgres
+# Puerto: 5432
+# Usuario: admin
+# Contraseña: admin123
+# Base de datos: mydatabase

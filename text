@@ -1,0 +1,47 @@
+--------------------------------------------------------------
+-- SQL para generar la tabla mediciones
+---------------------------------------------------------------
+CREATE TABLE mediciones (
+    key_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    device_id TEXT NOT NULL,
+    cliente_id TEXT NOT NULL,
+    temperature NUMERIC(10,2),
+    pressure NUMERIC(10,2),
+    humidity NUMERIC(10,2),
+    turbidity NUMERIC(10,2),
+    conductivity NUMERIC(10,2),
+    time_device TIMESTAMPTZ,
+    time_system TIMESTAMPTZ DEFAULT NOW()
+);
+
+--------------------------------------------------------------
+-- SQL para limpiar la tabla mediciones y reiniciar el contador de key_id, luego mostrar su contenido
+---------------------------------------------------------------
+
+TRUNCATE TABLE mediciones RESTART IDENTITY;
+SELECT * FROM mediciones;
+--------------------------------------------------------------
+-- SQL para insertar datos de prueba en la tabla mediciones y mostrar su contenido
+--------------------------------------------------------------
+
+INSERT INTO mediciones (
+    device_id,
+    cliente_id,
+    temperature,
+    pressure,
+    humidity,
+    turbidity,
+    conductivity,
+    time_device
+)
+SELECT
+    'ESP32_' || floor(random() * 3 + 1)::int,
+    'cliente_B',
+    round((random() * 10 + 20)::numeric, 2),
+    round((random() * (1100 - 980) + 980)::numeric, 2),
+    round((random() * 50 + 30)::numeric, 2),
+    round((random() * (5 - 0.5) + 0.5)::numeric, 2),
+    round((random() * (1500 - 200) + 200)::numeric, 2),
+    TIMESTAMPTZ '2025-01-01 00:00:00' + (n - 1) * INTERVAL '1 minute'
+FROM generate_series(1, 100) AS s(n);
+SELECT * FROM mediciones;
