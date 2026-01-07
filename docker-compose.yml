@@ -37,10 +37,25 @@ services:
     ports:
       - "3000:3000"
     environment:
+
+      # Configuracion de usuario admin
       GF_SECURITY_ADMIN_USER: grafana@admin.com
       GF_SECURITY_ADMIN_PASSWORD: 123ultimatepass
+      GF_DATABASE_TYPE: postgres
+
+      # Configuracion de dashboards
+      #GF_DATABASE_HOST: gwy1r3pt4n.ws0eacvg2p.tsdb.cloud.timescale.com:34868
+      #GF_DATABASE_NAME: grafana
+      GF_DATABASE_URL: "postgres://tsdbadmin:vulwoyfsg027oknb@gwy1r3pt4n.ws0eacvg2p.tsdb.cloud.timescale.com:34868/tsdb?sslmode=require&search_path=grafana"
+      #GF_DATABASE_USER: tsdbadmin
+      #GF_DATABASE_PASSWORD: vulwoyfsg027oknb
+      #GF_DATABASE_SSL_MODE: require
+
+      # Habilitar provisionamiento automático
+      GF_PATHS_PROVISIONING: /etc/grafana/provisioning
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
     depends_on:
       - timescaledb
     networks:
@@ -56,8 +71,15 @@ networks:
 
 
 # Notas de conexión PostgreSQL / TimescaleDB:
-# Host: postgres
+# Host: timescaledb
 # Puerto: 5432
-# Usuario: admin
-# Contraseña: admin123
+# Usuario: postgres@admin.com
+# Contraseña: 123ultimatepass
 # Base de datos: mydatabase
+
+# Usuario Grafana de solo vista:
+# Email: viewer@grafana.com
+# Contraseña: viewerpass123
+# Rol: Viewer (solo lectura)
+
+
